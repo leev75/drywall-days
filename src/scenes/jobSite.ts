@@ -65,11 +65,28 @@ export function buildJobSite(scene: Scene, M: Materials, wall: Wall, sheet: Shee
 
   // framing from the wall model
   const studT = 1.5 * IN, studD = 3.5 * IN;
-  stat(cast(box('plateB', W, studT, studD, 0, studT / 2, ZW, M.woodH)));
-  stat(cast(box('plateT', W, studT * 2, studD, 0, H - studT, ZW, M.woodH)));
-  wall.studs.forEach((xIn, i) => stat(cast(box('stud' + i, studT, H - studT * 3, studD, xToScene(xIn), H / 2 - studT / 2, ZW, i === 5 ? M.woodStamp : M.woodV))));
-  stat(box('sheath', W, H, 0.012, 0, H / 2, ZW + studD / 2 + 0.006, M.osb));
-  const s7 = xToScene(wall.studs[7] ?? wall.studs[wall.studs.length - 2]);
+  const yIn = (y: number) => y * IN;
+  wall.members.forEach((m, i) => {
+    const horizontal = m.kind === 'plate' || m.kind === 'header';
+    const mat = horizontal ? M.woodH : i === 5 ? M.woodStamp : M.woodV;
+    stat(cast(box(m.kind + i, m.w * IN, m.h * IN, m.kind === 'header' ? studD * 0.95 : studD, xToScene(m.x + m.w / 2), yIn(m.y + m.h / 2), ZW, mat)));
+  });
+  const sz = ZW + studD / 2 + 0.006;
+  const door = wall.openings.find((o) => o.kind === 'door');
+  if (door) {
+    const l = door.x * IN, r = (door.x + door.w) * IN, top = (door.y + door.h) * IN;
+    stat(box('sheathL', l, H, 0.012, -W / 2 + l / 2, H / 2, sz, M.osb));
+    stat(box('sheathR', W - r, H, 0.012, -W / 2 + r + (W - r) / 2, H / 2, sz, M.osb));
+    stat(box('sheathT', r - l, H - top, 0.012, -W / 2 + (l + r) / 2, top + (H - top) / 2, sz, M.osb));
+    // a small closet seen through the doorway
+    const cw = r - l + 0.4, cx = -W / 2 + (l + r) / 2;
+    const dark = flat(scene, 'closet', '#8f8574', 0.05);
+    stat(box('closetBack', cw, H, 0.05, cx, H / 2, sz + 0.9, dark));
+    stat(box('closetL', 0.05, H, 0.9, cx - cw / 2, H / 2, sz + 0.45, dark));
+    stat(box('closetR', 0.05, H, 0.9, cx + cw / 2, H / 2, sz + 0.45, dark));
+    box('closetTop', cw, 0.05, 0.9, cx, H, sz + 0.45, dark, false);
+  } else stat(box('sheath', W, H, 0.012, 0, H / 2, sz, M.osb));
+  const s7 = xToScene(wall.studs.find((x) => x > 140) ?? wall.studs[wall.studs.length - 2]);
   cast(box('ebox', 0.06, 0.1, 0.06, s7 + studT / 2 + 0.03, 0.4, ZW - 0.01, flat(scene, 'eb', '#2c5dc9', 0.4), false));
   const wire = MeshBuilder.CreateTube('wire', { path: [new Vector3(s7 + 0.05, 0.45, ZW), new Vector3(s7 + 0.05, 1.2, ZW + 0.02), new Vector3(s7 + 0.1, H - 0.1, ZW + 0.02)], radius: 0.005 }, scene);
   wire.material = flat(scene, 'wm', '#f3f0e6', 0.3);

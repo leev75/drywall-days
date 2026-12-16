@@ -38,4 +38,23 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 #start small{display:block;margin-top:12px;color:#6b5b47;font-size:13px}
 #gfx{position:absolute;right:12px;bottom:14px;font:600 13px Fredoka,sans-serif;background:var(--card);padding:4px 10px;border-radius:10px}
 #loading{position:fixed;inset:0;display:grid;place-items:center;font:600 20px Fredoka,sans-serif;background:#1e1813;z-index:5;text-align:center}
-@media(max-width:700px){.slot{width:50px;height:50px}.slot svg{width:26px;height:26px}#task{top:auto;bottom:90px}#gfx{display:none}}
+@media(max-width:700px){#steps{display:none!important}.slot{width:50px;height:50px}.slot svg{width:26px;height:26px}#task{top:auto;bottom:90px}#gfx{display:none}}
+
+#start .row,#clip .row{display:flex;gap:12px;flex-wrap:wrap}
+button.alt{background:#e3d6bf;box-shadow:0 5px 0 #b8a78a}
+#steps{position:absolute;top:64px;left:344px;display:none;gap:6px;flex-direction:column;font:600 14px Fredoka,sans-serif}
+#steps div{background:var(--card);padding:4px 10px;border-radius:10px;opacity:.55}
+#steps div.on{opacity:1;outline:2px solid var(--orange)}#steps div.ok{opacity:.8;color:#9dff8a}
+#mag{position:absolute;left:50%;bottom:100px;transform:translateX(-50%);display:none;background:#2b2218;padding:8px;border-radius:16px;box-shadow:0 6px 0 rgba(0,0,0,.35)}
+#mag canvas{display:block;width:min(360px,80vw);height:auto;border-radius:10px}
+#mag span{position:absolute;top:-22px;left:10px;font:600 13px Fredoka,sans-serif;color:#fff8ec;background:var(--card);padding:1px 8px;border-radius:8px}
+#clip{position:fixed;inset:0;display:none;place-items:start center;padding-top:64px!important;background:rgba(20,15,10,.55);pointer-events:auto;padding:16px}
+#clip .paper{position:relative;width:min(400px,100%);background:#fbf7ec;color:#2b2218;border-radius:6px;padding:34px 24px 20px;box-shadow:0 0 0 10px #a5743f,0 14px 0 10px #7c5530;background-image:repeating-linear-gradient(#fbf7ec 0 31px,#cfe0ef 31px 32px)}
+#clip .clamp{position:absolute;top:-18px;left:50%;transform:translateX(-50%);width:120px;height:30px;background:linear-gradient(#d7dbe0,#9aa1a9);border-radius:8px}
+#clip h2{margin:0;font:700 26px Fredoka,sans-serif}
+#clip .who{margin:0 0 14px;font-size:14px;color:#6b5b47}
+#clip label{font:600 17px Fredoka,sans-serif}
+#clip .line{display:flex;align-items:center;gap:8px;margin:6px 0 8px}
+#clip input{font:600 24px 'Fredoka',sans-serif;width:100%;padding:8px 10px;border:2px solid #2b2218;border-radius:10px;background:#fff;color:#1f3f8f}
+#clip input:focus-visible{outline:3px solid var(--blue)}
+#clip .tip{font-size:14px;margin:0 0 14px}

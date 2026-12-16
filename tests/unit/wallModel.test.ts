@@ -25,3 +25,38 @@ describe('hanging', () => {
     expect(nearestStud([0.75, 16, 32], 17.2)).toEqual({ x: 16, dist: expect.closeTo(1.2, 5) });
   });
 });
+
+describe('framing around a doorway', () => {
+  const door = { kind: 'door' as const, x: 76.625, y: 1.5, w: 38.5, h: 81 };
+  const w = makeWall('w', 196.85, 96, 16, [door]);
+  it('removes common studs inside the opening and adds kings and jacks', () => {
+    expect(w.studs).toContain(64);
+    expect(w.studs).not.toContain(80);
+    expect(w.studs).not.toContain(96);
+    expect(w.studs).toContain(128);
+    expect(w.members.filter((m) => m.kind === 'king')).toHaveLength(2);
+    const jacks = w.members.filter((m) => m.kind === 'jack');
+    expect(jacks.map((j) => j.x)).toEqual([75.125, 115.125]);
+  });
+  it('puts a header on top of the jacks and cuts the bottom plate', () => {
+    const h = w.members.find((m) => m.kind === 'header')!;
+    expect(h.y).toBe(82.5);
+    expect(h.w).toBe(41.5);
+    const plates = w.members.filter((m) => m.kind === 'plate' && m.y === 0);
+    expect(plates).toHaveLength(2);
+    expect(plates[0].x + plates[0].w).toBe(76.625);
+  });
+});
+
+describe('what is behind the tape', () => {
+  it('tells sheet, wood, cavity and opening apart', async () => {
+    const { surfaceAt } = await import('../../src/systems/wallModel');
+    const w = makeWall('w', 196.85, 96, 16, [{ kind: 'door', x: 76.625, y: 1.5, w: 38.5, h: 81 }]);
+    hangSheet(w, { id: 's', x: 0, y: 0, w: 48, h: 96, gapIn: 0 });
+    expect(surfaceAt(w, 20, 48)).toBe('sheet');
+    expect(surfaceAt(w, 64, 48)).toBe('wood');
+    expect(surfaceAt(w, 56, 48)).toBe('cavity');
+    expect(surfaceAt(w, 76, 48)).toBe('wood');
+    expect(surfaceAt(w, 77, 48)).toBe('opening');
+  });
+});

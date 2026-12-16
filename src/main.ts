@@ -8,13 +8,15 @@ import { Input } from './core/input';
 import { enablePhysics } from './core/physics';
 import { Carry } from './player/carry';
 import { FirstPerson } from './player/firstPerson';
-import { buildScrewGun } from './render/models';
+import { buildScrewGun, buildTapeBlade, buildTapeInHand } from './render/models';
 import { makeMaterials } from './render/textures';
 import { buildJobSite } from './scenes/jobSite';
 import { GameClock } from './systems/clock';
-import { hangSheet, makeWall } from './systems/wallModel';
+import { hangSheet, makeWall, type Opening } from './systems/wallModel';
 import { ScrewTask } from './tasks/screwTask';
-import { Hud } from './ui/hud';
+import { MeasureTask } from './tasks/measureTask';
+import type { Task } from './tasks/taskBase';
+import { Hud, measureUi } from './ui/hud';
 
 const hud = new Hud();
 const canvas = document.getElementById('c') as HTMLCanvasElement;
@@ -25,7 +27,7 @@ scene.ambientColor = new Color3(0.25, 0.22, 0.2);
 scene.collisionsEnabled = true;
 
 // rules first, then the 3D world built from them
-const wall = makeWall(job.id, job.wall.widthIn, job.wall.heightIn, job.wall.studSpacingIn);
+const wall = makeWall(job.id, job.wall.widthIn, job.wall.heightIn, job.wall.studSpacingIn, job.wall.openings as Opening[]);
 const sheet = hangSheet(wall, job.sheet);
 
 hud.loading('materials');
@@ -41,15 +43,16 @@ const GUNPOS = new Vector3(0.25, -0.27, 0.52); gunParts.gun.position.copyFrom(GU
 
 const startEl = document.getElementById('start')!;
 let started = false;
+let modal = false;
 const paused = () => !started || startEl.style.display !== 'none';
 
-let task!: ScrewTask; let carry!: Carry; let player!: FirstPerson; let gfx!: Graphics;
+let screw!: ScrewTask; let measure!: MeasureTask; let task!: Task; let carry!: Carry; let player!: FirstPerson; let gfx!: Graphics;
 const input = new Input(canvas, {
-  primaryDown: () => { ensureAudio(); if (paused()) return; if (carry.held) carry.throw(player.vel); else task.primaryDown(); },
+  primaryDown: () => { ensureAudio(); if (paused() || modal) return; if (carry.held) carry.throw(player.vel); else task.primaryDown(); },
   primaryUp: () => task.primaryUp(),
-  grab: () => { if (!paused() && !task.busy) carry.toggle(); },
+  grab: () => { if (!paused() && !modal && !task.busy) carry.toggle(); },
   graphics: () => hud.graphics(gfx.toggle()),
-  unlocked: () => { if (started) { startEl.style.display = 'grid'; document.getElementById('go')!.textContent = 'Back to work'; carry.release(); task.primaryUp(); } },
+  unlocked: () => { if (started && !modal) { startEl.style.display = 'grid'; document.getElementById('go')!.textContent = 'Back to work'; document.getElementById('go-measure')!.style.display = 'none'; carry.release(); task.primaryUp(); } },
 });
 { const t = new Vector3(-1.6, 1.3, site.ZW).subtract(cam.position); input.yaw = Math.atan2(t.x, t.z); input.pitch = Math.asin(-t.y / t.length()); }
 
@@ -57,43 +60,68 @@ player = new FirstPerson(scene, cam, input, START);
 player.onLand = (v) => thud(70, v * 1.2);
 player.onJump = () => blip(200, 0.05, 'triangle', 0.03);
 carry = new Carry(scene, cam);
-task = new ScrewTask(scene, M, site, wall, sheet, cam, gunParts, job.goalScrews, {
-  pop: (t, c) => hud.pop(t, c),
-  progress: (d, g, a) => hud.progress(d, g, a),
-  finished: (g) => hud.finished(g),
-  money: (n) => hud.money(n * job.payPerStar),
+const events = (after: () => void) => ({
+  pop: (t: string, c: string) => hud.pop(t, c),
+  progress: (d: number, g: number, a: number) => hud.progress(d, g, a, task === screw ? 'screws' : 'measurement'),
+  finished: (g: 1 | 2 | 3) => { hud.finished(g, task === screw ? 'Sheet screwed off!' : 'Measured!'); setTimeout(after, 2200); },
+  money: (n: number) => { earned[task === screw ? 0 : 1] = n; hud.money(earned[0] + earned[1]); },
 });
-hud.setTask(task.title, task.hint);
-hud.progress(0, job.goalScrews, 0);
+const earned = [0, 0];
+screw = new ScrewTask(scene, M, site, wall, sheet, cam, gunParts, job.goalScrews, events(() => setTask(measure)));
+const tapeHand = buildTapeInHand(scene, M, cam);
+const blade = buildTapeBlade(scene);
+measure = new MeasureTask(scene, site, wall, cam, { hand: tapeHand, ...blade },
+  { label: 'Piece 2 width (sheet edge to doorway)', fromIn: job.measure.fromIn, toIn: job.measure.toIn, heightIn: job.measure.heightIn },
+  events(() => hud.setTask('Measuring done for today', 'Nice, Khelil. Next build: cut the sheet to what you wrote, then hang it. Refresh to play again.')),
+  measureUi(wall, job.measure.heightIn, (open) => { modal = open; if (!open && started) { input.lock(); canvas.focus(); } }));
+document.getElementById('clip-back')!.addEventListener('click', () => measure.cancelWrite());
+function setTask(t: Task) {
+  task = t;
+  const isScrew = t === screw;
+  gunParts.gun.setEnabled(isScrew); measure.activate(!isScrew);
+  hud.tool(isScrew ? 'gun' : 'tape');
+  hud.setTask(t.title, t.hint);
+  if (isScrew) hud.progress(sheet.screws.length, job.goalScrews, 0, 'screws'); else hud.progress(0, 1, 0, 'measurement');
+}
+setTask(screw);
 gfx = new Graphics(scene, engine, cam, site.shadows);
 
-document.getElementById('go')!.addEventListener('click', () => { ensureAudio(); startEl.style.display = 'none'; started = true; input.lock(); canvas.focus(); });
+const begin = () => { ensureAudio(); startEl.style.display = 'none'; started = true; input.lock(); canvas.focus(); };
+document.getElementById('go')!.addEventListener('click', begin);
+document.getElementById('go-measure')!.addEventListener('click', () => {
+  if (task !== measure) { setTask(measure); player.body.position.set(site.xToScene(62), 0, site.ZW - 1.1); input.yaw = 0; input.pitch = 0.1; }
+  begin();
+});
 
 const clock = new GameClock();
 function step(dt: number) {
-  const p = paused();
+  const p = paused() || modal;
   player.frozen = task.busy; player.carryFactor = carry.slowdown;
   const { bobX, bobY } = player.update(dt, p);
   const g = gunParts.gun.position;
   g.x = GUNPOS.x + bobX * 0.6; g.y = GUNPOS.y + bobY * 0.5 - player.land * 0.5 - (carry.held ? 0.12 : 0);
   carry.update();
-  if (!p) { clock.tick(dt); hud.clock(clock.label()); }
+  if (!p && !modal) { clock.tick(dt); hud.clock(clock.label()); }
   task.update(dt);
-  const t = task.driveValue;
+  const t = task === screw ? screw.driveValue : null;
   if (t !== null) { const off = Math.max(0, 1.1 - t * 1.8) * 0.0254; g.z = GUNPOS.z + 0.02 - (0.028 - off) * 0.6 + Math.sin(performance.now() / 22) * 0.002; }
   else g.z += (GUNPOS.z - g.z) * (1 - Math.exp(-10 * dt));
-  hud.meter(t, t === null ? 'idle' : task.zone(t));
+  hud.meter(t, t === null ? 'idle' : screw.zone(t));
   // crosshair
   if (p) { hud.crosshair('', ''); return; }
   if (carry.held) { hud.crosshair('grab', 'Click to throw · E to drop'); return; }
-  if (task.aimAtSheet()) { hud.crosshair(task.onStudLine() ? 'ok' : '', ''); return; }
+  if (task === screw && screw.aimAtSheet()) { hud.crosshair(screw.onStudLine() ? 'ok' : '', ''); return; }
+  if (task === measure && !measure.done) {
+    if (measure.phase === 'hook') { const near = measure.nearHookEdge(); hud.crosshair(near ? 'ok' : '', near ? 'Click · butt the hook against the sheet edge' : 'Aim at the right edge of the hung sheet'); return; }
+    if (measure.phase === 'pull') { hud.crosshair('ok', 'Pull past the doorway edge, then click to read'); return; }
+  }
   const tgt = carry.enabled ? carry.target() : null;
   hud.crosshair(tgt ? 'grab' : '', tgt ? 'E · pick up ' + tgt.metadata.name : '');
 }
 
 (async () => {
   hud.loading('physics');
-  try { await enablePhysics(scene, site.statics, site.props, player.body, thud); carry.enabled = true; task.physics = true; }
+  try { await enablePhysics(scene, site.statics, site.props, player.body, thud); carry.enabled = true; screw.physics = true; }
   catch (e) { console.warn('Physics unavailable, playing without it', e); }
   hud.loading('lighting');
   scene.executeWhenReady(() => hud.loaded());
@@ -103,7 +131,7 @@ addEventListener('resize', () => engine.resize());
 
 // hooks for the automatic browser play test
 (window as any).__game = {
-  scene, cam, input, player, task, carry, wall, sheet, site,
+  scene, cam, input, player, screw, measure, get task() { return task; }, setTask, carry, wall, sheet, site,
   start() { startEl.style.display = 'none'; started = true; },
   get ready() { return !document.getElementById('loading'); },
 };
