@@ -19,7 +19,7 @@ import { ScrewTask } from './tasks/screwTask';
 import { MeasureTask } from './tasks/measureTask';
 import { CutTask } from './tasks/cutTask';
 import { buildCutStation, toScene } from './scenes/cutStation';
-import { cursorRay, setPointer } from './core/aim';
+import { aimRay, cursorRay, setPointer } from './core/aim';
 import type { Task } from './tasks/taskBase';
 import { Hud, cutUi, measureUi } from './ui/hud';
 
@@ -176,6 +176,8 @@ addEventListener('resize', () => engine.resize());
 (window as any).__game = {
   scene, cam, input, player, screw, measure, cut, station, toScene,
   /** world point -> CSS pixels on the canvas (for the real-mouse play test) */
+  /** the ray tools aim along right now (cursor in pointing mode) */
+  aim(len: number) { return aimRay(cam, len); },
   project(p: Vector3) { const v = Vector3.Project(p, Matrix.Identity(), scene.getTransformMatrix(), cam.viewport.toGlobal(engine.getRenderWidth(), engine.getRenderHeight())); const k = engine.getHardwareScalingLevel(); return { x: v.x * k, y: v.y * k, z: v.z }; },
   get dt() { return Math.min(engine.getDeltaTime() / 1000, 0.1); }, get manual() { return manual; }, set manual(v: boolean) { manual = v; }, get task() { return task; }, setTask, carry, wall, sheet, site,
   start() { startEl.style.display = 'none'; started = true; },
