@@ -28,8 +28,13 @@ export function buildJobSite(scene: Scene, M: Materials, wall: Wall, sheet: Shee
   const xToWall = (x: number) => (x + W / 2) / IN;
 
   // light: a real interior light capture for soft bounce light, the sun through the windows, and work lights
-  const env = new HDRCubeTexture(`${ASSETS}hdri/interior_construction.hdr`, scene, 256, false, true, false, true);
-  scene.environmentTexture = env; scene.environmentIntensity = 0.7;
+  // HDR sky light, stored as base64 text so the preview host can serve it
+  scene.environmentIntensity = 0.7;
+  fetch(`${ASSETS}hdri/interior_construction.hdr.txt`).then((r) => r.text()).then((b64) => {
+    const bytes = Uint8Array.from(atob(b64.trim()), (c) => c.charCodeAt(0));
+    const url = URL.createObjectURL(new Blob([bytes]));
+    scene.environmentTexture = new HDRCubeTexture(url, scene, 256, false, true, false, true);
+  }).catch((e) => console.warn('sky light not loaded', e));
   const hemi = new HemisphericLight('h', new Vector3(0, 1, 0), scene); hemi.intensity = 0.3; hemi.groundColor = Color3.FromHexString('#6b5a48');
   const sun = new DirectionalLight('sun', new Vector3(0.62, -0.5, 0.3).normalize(), scene); sun.position = new Vector3(-12, 10, -6); sun.intensity = 4.5; sun.diffuse = Color3.FromHexString('#fff0d8');
   const shadows = new ShadowGenerator(4096, sun); shadows.usePercentageCloserFiltering = true; shadows.filteringQuality = ShadowGenerator.QUALITY_HIGH; shadows.bias = 0.0015; shadows.normalBias = 0.02;

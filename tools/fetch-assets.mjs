@@ -56,3 +56,4 @@ for (const id of ACG) {
 }
 writeFileSync(join(OUT, 'credits.json'), JSON.stringify(credits, null, 2));
 console.log('done:', credits.length, 'assets');
+console.log('next: node tools/pack-assets.mjs');

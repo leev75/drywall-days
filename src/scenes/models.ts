@@ -26,7 +26,7 @@ export const PLACEMENTS: Placement[] = [
 
 export async function loadModels(scene: Scene, props: PropDef[], cast: (m: AbstractMesh) => AbstractMesh) {
   const ids = [...new Set(PLACEMENTS.map((p) => p.id))];
-  const containers = Object.fromEntries(await Promise.all(ids.map(async (id) => [id, await LoadAssetContainerAsync(`${ASSETS}models/${id}/${id}.gltf`, scene)] as const)));
+  const containers = Object.fromEntries(await Promise.all(ids.map(async (id) => [id, await LoadAssetContainerAsync(`${ASSETS}models/${id}/${id}.json`, scene, { pluginExtension: '.gltf' })] as const)));
   const out: Record<string, TransformNode> = {};
   PLACEMENTS.forEach((p, i) => {
     const inst = containers[p.id].instantiateModelsToScene((n) => `${n}_${i}`, false, { doNotInstantiate: true });
