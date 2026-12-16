@@ -58,3 +58,9 @@ button.alt{background:#e3d6bf;box-shadow:0 5px 0 #b8a78a}
 #clip input{font:600 24px 'Fredoka',sans-serif;width:100%;padding:8px 10px;border:2px solid #2b2218;border-radius:10px;background:#fff;color:#1f3f8f}
 #clip input:focus-visible{outline:3px solid var(--blue)}
 #clip .tip{font-size:14px;margin:0 0 14px}
+
+#credits{position:fixed;inset:0;display:none;place-items:center;background:rgba(20,15,10,.7);pointer-events:auto;padding:16px;z-index:6}
+#credits .box{max-width:620px;width:100%;max-height:85vh;overflow:auto;background:#f6efe1;color:#2b2218;border-radius:18px;padding:22px 24px}
+#credits h2{margin:0 0 6px;font:700 28px Fredoka,sans-serif}
+#credits ul{padding-left:18px;font-size:14px;columns:2;column-gap:24px}@media(max-width:560px){#credits ul{columns:1}}
+#credits li{break-inside:avoid;margin-bottom:4px}#credits a{color:#1f5fbf}

@@ -24,7 +24,7 @@ export function buildProps(scene: Scene, M: Materials, d: Dims, props: PropDef[]
     const p: Mesh[] = [box('t', 1, 0.07, 0.09, 0, 0.74, 0, M.woodH, false)];
     ([[-0.42, 1], [0.42, 1], [-0.42, -1], [0.42, -1]] as const).forEach(([dx, s]) => { const l = box('l', 0.045, 0.78, 0.045, dx, 0.37, s * 0.11, M.woodV, false); l.rotation.x = s * 0.2; p.push(l); });
     const br = box('br', 0.9, 0.05, 0.02, 0, 0.3, 0.17, M.woodH, false); const br2 = br.clone('br2'); br2.position.z = -0.17; p.push(br, br2);
-    const m = merge(p, 'sawhorse'); m.position.set(x, 0, z); m.rotation.y = Math.PI / 2; return prop(m, 6, 'sawhorse', 'hull');
+    const m = merge(p, 'sawhorse'); m.position.set(x, 0, z); m.rotation.y = Math.PI / 2; cast(m); statics.push(m); return m; // heavy stand: solid, so the offcut rests flat on it
   };
   sawhorse(-0.25, -0.7); sawhorse(0.65, -0.7);
   prop(box('cut', 1.4, 0.0127, SW * 0.9, 0.2, 0.79, -0.7, M.board, false), 11, 'drywall offcut sheet');
@@ -35,13 +35,6 @@ export function buildProps(scene: Scene, M: Materials, d: Dims, props: PropDef[]
   const table = merge([top, ...legs], 'table'); table.position.set(-1.75, 0, -1.2); table.rotation.y = Math.PI / 2; cast(table); table.checkCollisions = true; statics.push(table);
   const TX = -1.75, TZ = -1.2, TY = 0.76;
 
-  // tape measure
-  { const body = MeshBuilder.CreateCylinder('tb', { diameter: 0.07, height: 0.034, tessellation: 24 }, scene); body.rotation.x = Math.PI / 2; body.material = M.yellowPl;
-    const sq = box('sq', 0.05, 0.07, 0.034, 0.012, 0, 0, M.yellowPl, false);
-    const band = MeshBuilder.CreateTorus('band', { diameter: 0.07, thickness: 0.012, tessellation: 24 }, scene); band.rotation.x = Math.PI / 2; band.material = M.rubber;
-    const blade = box('bl', 0.03, 0.004, 0.026, 0.045, -0.03, 0, M.yellowPl, false); const hook = box('hk', 0.004, 0.012, 0.028, 0.06, -0.028, 0, M.steel, false);
-    const lock = box('lk', 0.012, 0.02, 0.01, 0.02, 0.035, 0, M.rubber, false); const clip = box('cl', 0.004, 0.05, 0.02, -0.02, 0, -0.02, M.steel, false);
-    const t = merge([body, sq, band, blade, hook, lock, clip], 'tape'); t.position.set(TX + 0.05, TY + 0.035, TZ - 0.15); t.rotation.x = Math.PI / 2; prop(t, 0.35, 'tape measure'); }
   // utility knife
   { const b = box('kb', 0.13, 0.022, 0.018, 0, 0, 0, M.orangePl, false); const g = box('kg', 0.07, 0.024, 0.02, -0.025, 0, 0, M.rubber, false);
     const bl = MeshBuilder.CreateCylinder('kbl', { diameterTop: 0, diameterBottom: 0.016, height: 0.025, tessellation: 3 }, scene); bl.rotation.z = -Math.PI / 2; bl.position.set(0.077, -0.002, 0); bl.material = M.steel;

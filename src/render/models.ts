@@ -48,13 +48,7 @@ export function screwMesh(scene: Scene, M: Materials) {
 export function buildTapeInHand(scene: Scene, M: Materials, cam: Camera) {
   const node = new TransformNode('tapeHand', scene); node.parent = cam; node.position.set(0.22, -0.22, 0.45); node.rotation.set(0.1, -0.35, 0);
   const tp = <T extends Mesh>(m: T, x: number, y: number, z: number) => { m.parent = node; m.position.set(x, y, z); m.renderingGroupId = 1; m.isPickable = false; return m; };
-  const body = tp(MeshBuilder.CreateCylinder('thb', { diameter: 0.075, height: 0.036, tessellation: 28 }, scene), 0, 0, 0); body.rotation.z = Math.PI / 2; body.material = M.yellowPl;
-  tp(MeshBuilder.CreateBox('ths', { width: 0.036, height: 0.075, depth: 0.05 }, scene), 0, 0, 0.012).material = M.yellowPl;
-  const band = tp(MeshBuilder.CreateTorus('thr', { diameter: 0.075, thickness: 0.013, tessellation: 28 }, scene), 0, 0, 0); band.rotation.z = Math.PI / 2; band.material = M.rubber;
-  tp(MeshBuilder.CreateBox('thl', { width: 0.012, height: 0.012, depth: 0.022 }, scene), 0, 0.04, 0.005).material = M.rubber;
-  const { cv, g } = canvas(64, 64); g.fillStyle = '#1b1b1b'; g.beginPath(); g.arc(32, 32, 26, 0, Math.PI * 2); g.fill(); g.fillStyle = '#f2c230'; g.font = 'bold 18px sans-serif'; g.fillText('25ft', 13, 38);
-  const lm = new StandardMaterial('thlab', scene); lm.diffuseTexture = texFrom(scene, 'thlabT', cv);
-  const lab = tp(MeshBuilder.CreateDisc('thd', { radius: 0.024, tessellation: 24 }, scene), -0.0185, 0, 0); lab.rotation.y = -Math.PI / 2; lab.material = lm;
+  // the real tape measure model is attached here once it has loaded (see scenes/models.ts)
   const palm = tp(MeshBuilder.CreateCapsule('tpalm', { radius: 0.034, height: 0.1, tessellation: 12 }, scene), 0.03, -0.02, -0.02); palm.rotation.set(0.2, 0, 0.3); palm.material = M.leather;
   for (let i = 0; i < 4; i++) { const f = tp(MeshBuilder.CreateCapsule('tf', { radius: 0.011, height: 0.06, tessellation: 10 }, scene), -0.022, 0.025 - i * 0.02, 0.02); f.rotation.set(0, 0, Math.PI / 2); f.material = M.leather; }
   const cuff = tp(MeshBuilder.CreateCylinder('tcuff', { diameter: 0.085, height: 0.06, tessellation: 16 }, scene), 0.05, -0.08, -0.08); cuff.rotation.x = -0.9; cuff.material = flat(scene, 'tcuffm', '#2e5a8a', 0.1);

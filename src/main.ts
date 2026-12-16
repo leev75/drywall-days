@@ -11,6 +11,8 @@ import { FirstPerson } from './player/firstPerson';
 import { buildScrewGun, buildTapeBlade, buildTapeInHand } from './render/models';
 import { makeMaterials } from './render/textures';
 import { buildJobSite } from './scenes/jobSite';
+import { loadModels, tapeForHand } from './scenes/models';
+import { showCredits } from './ui/credits';
 import { GameClock } from './systems/clock';
 import { hangSheet, makeWall, type Opening } from './systems/wallModel';
 import { ScrewTask } from './tasks/screwTask';
@@ -88,6 +90,7 @@ gfx = new Graphics(scene, engine, cam, site.shadows);
 
 const begin = () => { ensureAudio(); startEl.style.display = 'none'; started = true; input.lock(); canvas.focus(); };
 document.getElementById('go')!.addEventListener('click', begin);
+document.getElementById('credits-btn')!.addEventListener('click', () => showCredits());
 document.getElementById('go-measure')!.addEventListener('click', () => {
   if (task !== measure) { setTask(measure); player.body.position.set(site.xToScene(62), 0, site.ZW - 1.1); input.yaw = 0; input.pitch = 0.1; }
   begin();
@@ -120,6 +123,9 @@ function step(dt: number) {
 }
 
 (async () => {
+  hud.loading('3D models');
+  try { const containers = await loadModels(scene, site.props, site.cast); tapeForHand(containers, tapeHand); }
+  catch (e) { console.warn('Some models failed to load', e); }
   hud.loading('physics');
   try { await enablePhysics(scene, site.statics, site.props, player.body, thud); carry.enabled = true; screw.physics = true; }
   catch (e) { console.warn('Physics unavailable, playing without it', e); }
