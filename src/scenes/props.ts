@@ -19,15 +19,14 @@ export function buildProps(scene: Scene, M: Materials, d: Dims, props: PropDef[]
   const loose = box('loose', 0.0127, LH, SW, W / 2 - LH / 2 * Math.sin(0.1) - 0.012, LH / 2 * Math.cos(0.1) + 0.004, 0.15, M.board, false);
   loose.rotation.z = -0.1; prop(loose, 25, 'drywall sheet (heavy)');
 
-  // sawhorses with an offcut sheet across them
+  // sawhorses: the cutting station (a full sheet is laid across them in the Cut step)
   const sawhorse = (x: number, z: number) => {
     const p: Mesh[] = [box('t', 1, 0.07, 0.09, 0, 0.74, 0, M.woodH, false)];
     ([[-0.42, 1], [0.42, 1], [-0.42, -1], [0.42, -1]] as const).forEach(([dx, s]) => { const l = box('l', 0.045, 0.78, 0.045, dx, 0.37, s * 0.11, M.woodV, false); l.rotation.x = s * 0.2; p.push(l); });
     const br = box('br', 0.9, 0.05, 0.02, 0, 0.3, 0.17, M.woodH, false); const br2 = br.clone('br2'); br2.position.z = -0.17; p.push(br, br2);
     const m = merge(p, 'sawhorse'); m.position.set(x, 0, z); m.rotation.y = Math.PI / 2; cast(m); statics.push(m); return m; // heavy stand: solid, so the offcut rests flat on it
   };
-  sawhorse(-0.25, -0.7); sawhorse(0.65, -0.7);
-  prop(box('cut', 1.4, 0.0127, SW * 0.9, 0.2, 0.79, -0.7, M.board, false), 11, 'drywall offcut sheet');
+  sawhorse(-0.55, -0.7); sawhorse(0.95, -0.7);
 
   // folding table
   const top = box('tblt', 1.1, 0.04, 0.55, 0, 0.74, 0, M.woodH, false);

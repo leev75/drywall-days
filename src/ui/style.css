@@ -64,3 +64,18 @@ button.alt{background:#e3d6bf;box-shadow:0 5px 0 #b8a78a}
 #credits h2{margin:0 0 6px;font:700 28px Fredoka,sans-serif}
 #credits ul{padding-left:18px;font-size:14px;columns:2;column-gap:24px}@media(max-width:560px){#credits ul{columns:1}}
 #credits li{break-inside:avoid;margin-bottom:4px}#credits a{color:#1f5fbf}
+
+/* cutting meters and the piece check card */
+#cutpanel{position:absolute;right:16px;top:64px;width:250px;display:none;background:var(--card);border-radius:14px;padding:10px 12px;font:600 13px Fredoka,sans-serif;color:#fff8ec}
+#cutpanel .row{display:grid;grid-template-columns:48px 1fr 70px;gap:8px;align-items:center;margin:4px 0}
+#cutpanel .bar{height:10px;border-radius:6px;background:rgba(255,255,255,.15);overflow:hidden;position:relative}
+#cutpanel .bar.zones{background:linear-gradient(90deg,rgba(255,224,138,.35) 0 17%,rgba(127,209,106,.35) 17% 67%,rgba(255,122,92,.35) 67%)}
+#cutpanel .bar i{display:block;height:100%;width:0;background:#7fd16a;transition:width .08s}
+#cutpanel span{font-size:12px;opacity:.85;text-align:right}
+#cutpanel .tag{margin-top:6px;font-size:14px;color:#ffe08a}
+#cutsum{position:absolute;right:16px;top:64px;width:300px;display:none;background:#fbf7ec;color:#2b2218;border-radius:8px;padding:14px 16px;box-shadow:0 0 0 8px #a5743f,0 10px 0 8px #7c5530}
+#cutsum h3{margin:0 0 6px;font:700 20px Fredoka,sans-serif}
+#cutsum table{width:100%;border-collapse:collapse;font:500 14px Nunito,sans-serif}
+#cutsum td{padding:3px 0;border-bottom:1px solid #e2d7c2}#cutsum td:last-child{text-align:right;font-weight:700}
+#cutsum p{margin:8px 0 0;font:600 14px Nunito,sans-serif}
+#notice{position:absolute;left:50%;top:64px;transform:translateX(-50%);max-width:560px;display:none;background:#2b2218;color:#ffe08a;border-radius:12px;padding:8px 14px;font:600 14px Nunito,sans-serif;text-align:center}

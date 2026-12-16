@@ -1,5 +1,6 @@
 // Screw off a hung sheet: aim at a stud line, hold to drive, release in the green band.
 import { DynamicTexture, MeshBuilder, StandardMaterial, Color3, Vector3, type Mesh, type Scene, type UniversalCamera, type TransformNode } from '@babylonjs/core';
+import { aimRay } from '../core/aim';
 import { blip, Whirr } from '../core/audio';
 import { dropLoose } from '../core/physics';
 import { dust } from '../render/effects';
@@ -26,7 +27,7 @@ export class ScrewTask implements Task {
   get driveValue() { return this.driving?.t ?? null; }
   /** What the crosshair is on: the sheet point in wall inches, or null. */
   aimAtSheet(maxDist = 1.3) {
-    const hit = this.scene.pickWithRay(this.cam.getForwardRay(maxDist), (m) => m === this.site.sheetMesh);
+    const hit = this.scene.pickWithRay(aimRay(this.cam, maxDist), (m) => m === this.site.sheetMesh);
     if (!hit?.hit || !hit.pickedPoint) return null;
     return { p: hit.pickedPoint, xIn: this.site.xToWall(hit.pickedPoint.x), yIn: hit.pickedPoint.y / IN };
   }

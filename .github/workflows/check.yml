@@ -21,6 +21,11 @@ jobs:
         run: npm run test:e2e
         env:
           CHROME_PATH: /usr/bin/google-chrome
+      - name: Real mouse and keyboard test (every tool, step by step)
+        run: npm run test:real
+        timeout-minutes: 20
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
       - uses: actions/upload-artifact@v4
         if: always()
         with:

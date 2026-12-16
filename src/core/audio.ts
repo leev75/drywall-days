@@ -26,3 +26,10 @@ export class Whirr {
   pitch(t: number) { if (this.o && this.o2) { this.o.frequency.value = 150 + t * 120 + (t > 0.62 ? 40 : 0); this.o2.frequency.value = 300 + t * 200; } }
   stop() { this.o?.stop(); this.o2?.stop(); this.o = this.o2 = undefined; }
 }
+/** A short burst of filtered noise: knife zip, chalk snap, gypsum crack, rasp scratch. */
+export function hiss(len: number, freq: number, vol: number, q = 1.2) {
+  if (!ac) return; const n = Math.max(1, Math.floor(ac.sampleRate * len)), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 1.5);
+  const s = ac.createBufferSource(); s.buffer = buf; const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
+  const g = ac.createGain(); g.gain.value = vol; s.connect(f).connect(g).connect(ac.destination); s.start();
+}
