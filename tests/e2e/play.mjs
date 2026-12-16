@@ -66,6 +66,44 @@ try {
   const cut = await page.evaluate(() => window.__game.wall.cutList[0] || null);
   cut && cut.stars === 3 && cut.writtenIn === 28.625 ? console.log('ok  measurement written: 28 5/8 in, 3 stars') : fail('cut list ' + JSON.stringify(cut));
   await page.screenshot({ path: 'tests/e2e/shots/play.png' });
+  // cutting: choose a sheet, flip it, mark both ends, snap the chalk line, then score, snap, back-cut, rasp and check
+  const c = await page.evaluate(async () => {
+    const g = window.__game; g.setTask(g.cut);
+    const frames = (n) => new Promise((res) => { let k = 0; const o = g.scene.onAfterRenderObservable.add(() => { if (++k >= n) { g.scene.onAfterRenderObservable.remove(o); res(); } }); });
+    const lookAt = (p) => { const t = p.subtract(g.cam.position); g.input.yaw = Math.atan2(t.x, t.z); g.input.pitch = Math.asin(-t.y / t.length()); };
+    const until = async (f) => { for (let i = 0; i < 600 && !f(); i++) await frames(1); return f(); };
+    const at = async (u, v) => { lookAt(g.toScene(u, v)); await frames(3); g.cut.primaryDown(); };
+    const out = {};
+    g.player.body.position.set(0.2, 0, -1.75); await frames(3);
+    lookAt(new g.cam.position.constructor(1.2, 1.1, 1.7)); await frames(3); g.cut.primaryDown();
+    out.arrived = await until(() => g.cut.phase === 'lay');
+    g.cut.key('KeyF'); out.flipped = await until(() => g.cut.phase === 'markHook');
+    await at(5, 0.5); await at(5, 28.375); await at(91, 0.5); await at(91, 28.375);
+    out.marks = g.cut.marks.map((m) => m.v);
+    await at(5, 28.375); await at(91, 28.375); out.lined = await until(() => g.cut.phase === 'score');
+    // stop the game loop and pull the knife at a steady 22 in/s
+    g.manual = true; const cur = { u: 1, v: 28.375 }; g.cut.aim = () => cur;
+    g.cut.primaryDown(); while (cur.u < 95.5) { cur.u += 22 / 60; g.cut.update(1 / 60); } g.cut.primaryUp();
+    out.score = { phase: g.cut.phase, depth: g.cut.stats.depth, maxOff: g.cut.stats.maxOff };
+    cur.u = 48; cur.v = 40; g.cut.primaryDown(); g.input.pitch += 0.2; for (let i = 0; i < 60; i++) g.cut.update(1 / 60); g.cut.primaryUp();
+    out.snap = g.cut.snapRes;
+    cur.u = 1; cur.v = 28.375; g.cut.primaryDown(); while (cur.u < 95.5) { cur.u += 30 / 60; g.cut.update(1 / 60); } g.cut.primaryUp();
+    for (let i = 0; i < 60; i++) g.cut.update(1 / 60);
+    out.backcut = g.cut.phase;
+    cur.u = 2; cur.v = 28.5; g.cut.update(1 / 60); g.cut.primaryDown();
+    while (cur.u < 95) { cur.u += 40 / 60; g.cut.update(1 / 60); } while (cur.u > 60) { cur.u -= 40 / 60; g.cut.update(1 / 60); } g.cut.primaryUp();
+    cur.u = 48; cur.v = 0.5; g.cut.primaryDown(); for (let i = 0; i < 80; i++) g.cut.update(1 / 60);
+    out.done = g.cut.phase; out.actual = g.cut.actualIn; out.stars = g.cut.result?.stars; out.record = g.wall.cutList[0]?.cut || null;
+    g.manual = false; await frames(3);
+    return out;
+  });
+  c.arrived && c.flipped ? console.log('ok  sheet taken from the stack and flipped face up') : fail('sheet ' + JSON.stringify(c));
+  c.marks.length === 2 && c.marks.every((v) => v === 28.375) ? console.log('ok  both ends marked at 28 3/8 (cut size)') : fail('marks ' + JSON.stringify(c.marks));
+  c.lined && c.score.phase === 'snap' && c.score.depth > 0.8 && c.score.maxOff === 0 ? console.log('ok  chalk line snapped and scored in one deep stroke') : fail('score ' + JSON.stringify(c));
+  c.snap === 'clean' && c.backcut === 'rasp' ? console.log('ok  clean snap and back-cut') : fail('snap ' + JSON.stringify(c));
+  c.done === 'done' && Math.abs(c.actual - 28.375) < 1 / 16 && c.stars === 3 && c.record?.stars === 3 ? console.log('ok  piece checked: 28 3/8 in, 3 stars, recorded') : fail('check ' + JSON.stringify(c));
+  await page.screenshot({ path: 'tests/e2e/shots/cut-check.png' });
+
   errors.length ? fail('page errors: ' + errors.join(' | ')) : console.log('ok  no page errors');
 } finally {
   await browser.close(); server.kill();

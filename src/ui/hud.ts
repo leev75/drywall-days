@@ -20,7 +20,7 @@ export class Hud {
   money(n: number) { $('money').textContent = String(n); }
   progress(done: number, goal: number, avg: number, unit = 'screws') {
     ($('pg') as HTMLElement).style.width = (done / goal * 100) + '%';
-    $('ptxt').textContent = unit === 'screws' ? `${done} of ${goal} screws · average ${done ? avg.toFixed(1) : '–'} stars` : done ? `Written on the cut list · ${'★'.repeat(Math.max(1, avg))}` : 'Not measured yet';
+    $('ptxt').textContent = unit === 'screws' ? `${done} of ${goal} screws · average ${done ? avg.toFixed(1) : '–'} stars` : unit === 'cut' ? (done ? `Piece cut and labelled · ${'★'.repeat(Math.max(1, avg))}` : 'Not cut yet') : done ? `Written on the cut list · ${'★'.repeat(Math.max(1, avg))}` : 'Not measured yet';
   }
   finished(grade: number, title: string) {
     this.setTask(title + ' ' + '★'.repeat(grade), 'Nice work, Khelil. On to the next step…');
@@ -95,5 +95,55 @@ export function measureUi(wall: Wall, heightIn: number, setModal: (open: boolean
       setTimeout(() => input.focus(), 30);
     },
     closeClipboard() { clip.style.display = 'none'; submit = null; setModal(false); },
+  };
+}
+
+// ---------- cutting UI ----------
+import type { CutUi } from '../tasks/cutTask';
+import { formatInches } from '../systems/measure';
+
+/** Draw a tape lying across a sheet: the blade from the hook to its end, inch and 1/16 ticks, optional pencil line. */
+function drawTape(cv: HTMLCanvasElement, v: { centerIn: number; endIn: number; hookIn: number; pencilIn?: number; edgeIn?: number }) {
+  const g = cv.getContext('2d')!, W = cv.width, H = cv.height, span = 5, ppi = W / span, x0 = v.centerIn - span / 2;
+  const toPx = (x: number) => (x - x0) * ppi;
+  g.fillStyle = '#ece8df'; g.fillRect(0, 0, W, H);
+  if (v.edgeIn !== undefined) { const e = toPx(v.edgeIn); if (e < W) { g.fillStyle = '#3a332b'; g.fillRect(Math.max(0, e), 0, W, H); } }
+  const a = Math.max(0, toPx(v.hookIn)), b = Math.min(W, toPx(v.endIn)), top = 46, bh = 92;
+  if (b > a) {
+    g.fillStyle = '#f5cf2a'; g.fillRect(a, top, b - a, bh);
+    g.fillStyle = '#151515'; g.font = 'bold 30px sans-serif'; g.textAlign = 'center';
+    const first = Math.ceil((Math.max(x0, v.hookIn) - v.hookIn) * 16), last = Math.floor((Math.min(x0 + span, v.endIn) - v.hookIn) * 16);
+    for (let i = first; i <= last; i++) {
+      const x = toPx(v.hookIn + i / 16); const L = i % 16 === 0 ? 54 : i % 8 === 0 ? 40 : i % 4 === 0 ? 30 : i % 2 === 0 ? 22 : 14;
+      g.fillRect(x - 1.5, top, 3, L);
+      if (i % 16 === 0) { const n = i / 16; g.fillStyle = n % 12 === 0 && n ? '#c21f1f' : '#151515'; g.fillText(String(n), x + (x > W - 30 ? -20 : 20), top + 84); g.fillStyle = '#151515'; }
+    }
+  }
+  if (v.pencilIn !== undefined) { const p = toPx(v.pencilIn); g.strokeStyle = '#222'; g.lineWidth = 3; g.beginPath(); g.moveTo(p - 14, top - 30); g.lineTo(p, top - 4); g.lineTo(p + 14, top - 30); g.stroke(); }
+}
+
+export function cutUi(say: CutUi['say']): CutUi {
+  const steps = $('steps'), mag = $('mag'), cv = $('magc') as HTMLCanvasElement, panel = $('cutpanel'), sum = $('cutsum');
+  const bar = (id: string, f: number, color: string, label: string) => { const i = $('cm-' + id) as HTMLElement; i.style.width = Math.max(0, Math.min(1, f)) * 100 + '%'; i.style.background = color; $('cv-' + id).textContent = label; };
+  return {
+    steps(labels, active) {
+      if (active < 0) { steps.style.display = 'none'; return; }
+      steps.style.display = 'flex';
+      steps.innerHTML = labels.map((s, i) => `<div class="${i < active ? 'ok' : i === active ? 'on' : ''}">${i < active ? '✓ ' : ''}${s}</div>`).join('');
+    },
+    tape(v) { if (!v) { mag.style.display = 'none'; return; } mag.style.display = 'block'; drawTape(cv, v); },
+    meters(m) {
+      if (!m) { panel.style.display = 'none'; return; }
+      panel.style.display = 'block';
+      bar('line', 1 - m.off / 0.5, m.off <= 1 / 16 ? '#7fd16a' : m.off <= 1 / 8 ? '#ffe08a' : '#ff7a5c', m.off < 0.01 ? 'on it' : `${formatInches(m.off) || '0'} off`);
+      bar('speed', m.speed / 60, m.zone === 'good' ? '#7fd16a' : m.zone === 'fast' ? '#ff7a5c' : '#ffe08a', m.speed < 0.5 ? '–' : m.zone === 'good' ? 'steady' : m.zone);
+      bar('depth', m.depth, m.depth >= 0.8 ? '#7fd16a' : m.depth >= 0.6 ? '#ffe08a' : '#ff7a5c', m.depth >= 0.8 ? 'deep' : m.depth >= 0.6 ? 'ok' : 'light');
+      $('cut-tag').textContent = m.tag;
+    },
+    summary(rows, note) {
+      if (!rows) { sum.style.display = 'none'; return; }
+      $('cutsum-t').innerHTML = rows.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join(''); $('cutsum-n').textContent = note ?? ''; sum.style.display = 'block';
+    },
+    say,
   };
 }

@@ -8,7 +8,7 @@ export interface Sheet { id: string; x: number; y: number; w: number; h: number;
 export interface Opening { kind: 'door' | 'window'; x: number; y: number; w: number; h: number }
 /** One piece of lumber in the wall frame, as a rectangle seen from the room (inches). */
 export interface Member { kind: 'stud' | 'king' | 'jack' | 'header' | 'cripple' | 'plate'; x: number; y: number; w: number; h: number }
-export interface CutListEntry { label: string; writtenIn: number; trueIn: number; stars: number }
+export interface CutListEntry { label: string; writtenIn: number; trueIn: number; stars: number; cut?: Record<string, unknown> }
 export interface Wall {
   id: string;
   widthIn: number;
