@@ -1,6 +1,7 @@
 // Measure: hook the tape on the hung sheet's edge, pull it past the doorway's edge, read the tape,
 // and write the number on the clipboard. The cut later uses what was written.
 import { Vector3, type Mesh, type Scene, type TransformNode, type UniversalCamera, type DynamicTexture } from '@babylonjs/core';
+import { aimRay } from '../core/aim';
 import { blip } from '../core/audio';
 import { IN, type JobSite } from '../scenes/jobSite';
 import { formatInches, gradeMeasurement, parseInches } from '../systems/measure';
@@ -30,7 +31,7 @@ export class MeasureTask implements Task {
 
   /** Where the crosshair meets the wall face, in wall inches, or null if not looking at the wall. */
   aimIn(): { x: number; y: number } | null {
-    const ray = this.cam.getForwardRay(3); const z = this.site.sheetFace - 0.002;
+    const ray = aimRay(this.cam, 3); const z = this.site.sheetFace - 0.002;
     if (Math.abs(ray.direction.z) < 1e-4) return null;
     const t = (z - ray.origin.z) / ray.direction.z; if (t <= 0 || t > 3) return null;
     const p = ray.origin.add(ray.direction.scale(t));

@@ -38,6 +38,7 @@
     <div class="tag" id="cut-tag"></div>
   </div>
   <div id="cutsum"><h3>Piece checked</h3><table id="cutsum-t"></table><p id="cutsum-n"></p></div>
+  <div id="notice"></div>
   <div id="gfx">Graphics: High (G)</div>
 </div>
 <div id="start">
@@ -63,15 +64,15 @@
   </div>
 </div>
 <div id="clip" role="dialog" aria-modal="true" aria-labelledby="clip-h">
-  <form class="paper" id="clip-form">
+  <div class="paper" id="clip-form">
     <div class="clamp"></div>
     <h2 id="clip-h">Cut list</h2>
     <p class="who">Job: Old Rita's back room · Khelil</p>
     <label for="clip-in" id="clip-label">Piece 2 width</label>
     <div class="line"><input id="clip-in" autocomplete="off" inputmode="decimal" placeholder="e.g. 28 5/8"><span>in</span></div>
     <p class="tip">Read the tape where the wood of the doorway ends. Write whole inches and eighths, like 28 5/8.</p>
-    <div class="row"><button type="submit">Write it down</button><button type="button" id="clip-back" class="alt">Look again</button></div>
-  </form>
+    <div class="row"><button type="button" id="clip-ok">Write it down</button><button type="button" id="clip-back" class="alt">Look again</button></div>
+  </div>
 </div>
 <div id="credits" role="dialog" aria-modal="true" aria-labelledby="cr-h"><div class="box"><h2 id="cr-h">Credits</h2><p>Drywall Days is made with Babylon.js and Havok. Realistic textures, models and lighting are free CC0 assets from Poly Haven. Thank you to these artists:</p><ul id="cr-list"></ul><button id="cr-close">Close</button></div></div>
 <script type="module" src="/src/main.ts"></script>

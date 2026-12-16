@@ -78,3 +78,4 @@ button.alt{background:#e3d6bf;box-shadow:0 5px 0 #b8a78a}
 #cutsum table{width:100%;border-collapse:collapse;font:500 14px Nunito,sans-serif}
 #cutsum td{padding:3px 0;border-bottom:1px solid #e2d7c2}#cutsum td:last-child{text-align:right;font-weight:700}
 #cutsum p{margin:8px 0 0;font:600 14px Nunito,sans-serif}
+#notice{position:absolute;left:50%;top:64px;transform:translateX(-50%);max-width:560px;display:none;background:#2b2218;color:#ffe08a;border-radius:12px;padding:8px 14px;font:600 14px Nunito,sans-serif;text-align:center}

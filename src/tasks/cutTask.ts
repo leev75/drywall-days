@@ -2,6 +2,7 @@
 // score the face in one steady stroke, snap the sheet, back-cut the paper, rasp the edge, then check
 // the piece against the cut list. Every rule lives in systems/cut.ts; this file is the 3D and the controls.
 import { Color3, Vector3, type Scene, type UniversalCamera, type Mesh, MeshBuilder, type PBRMaterial, type StandardMaterial } from '@babylonjs/core';
+import { aimRay } from '../core/aim';
 import { solidPbr } from '../render/pbr';
 import { blip, hiss, thud } from '../core/audio';
 import { IN } from '../scenes/jobSite';
@@ -39,7 +40,7 @@ const SAY: Partial<Record<Phase, [string, string]>> = {
   chalkHook: ['Snap a chalk line', 'Click one pencil mark to hook the chalk line on it.'],
   chalkStretch: ['Snap a chalk line', 'Walk to the other end, aim right at the other mark and click to pull the string up and snap it.'],
   score: ['Score the face', 'Start the knife at one end of the blue line, hold the left button and pull it along the whole line in one steady stroke. Watch the meters: stay on the line, keep the speed green, cut deep enough.'],
-  snap: ['Snap the sheet', 'Click and hold on the offcut side (beyond the line), then pull the mouse down to break the board along your score.'],
+  snap: ['Snap the sheet', 'Click and hold on the offcut side (beyond the line), then drag the mouse down to break the board along your score.'],
   backcut: ['Back-cut the paper', 'The board is folded at the score. Run the knife along the fold to cut the back paper. (Pulling the pieces apart instead tears the paper.)'],
   rasp: ['Rasp the edge', 'Hold the left button and rub the rasp along the cut edge until the crumbs and high spots are gone. Do not overdo it: every extra pass shaves the piece shorter.'],
   check: ['Check and label', 'Hook the tape on the factory edge and check the finished width against the cut list.'],
@@ -56,16 +57,18 @@ export class CutTask implements Task {
   strokes: Sample[][] = []; cur: Sample[] | null = null; stats: StrokeStats | null = null;
   back: Sample[][] = []; backTorn = false; snapRes: SnapResult = 'clean'; cutV = 0;
   raspWork = 0; raspOn = false; lastRaspU = 0; overWarned = false;
-  grab: { pitch0: number; kind: 'snap' | 'tear' } | null = null;
+  grab: { y0: number; kind: 'snap' | 'tear' } | null = null;
   sheets = 0; wasted = 0; markStars = 0; t = 0; started = 0;
   result: ReturnType<typeof cutScore> | null = null; actualIn = 0;
   private anim: { t: number; dur: number; step: (k: number) => void; end: () => void } | null = null;
   private soundT = 0; private aimLast: { u: number; v: number } | null = null;
 
   constructor(private scene: Scene, private cam: UniversalCamera, private st: CutStation, private wall: Wall,
-    private spec: CutSpec, private ev: TaskEvents, private ui: CutUi, private pitch: () => number) {}
+    private spec: CutSpec, private ev: TaskEvents, private ui: CutUi, private drag: () => number) {}
 
   get busy() { return !!this.anim; }
+  /** Focus view: from marking to the final check Khelil stands over the sheet and sees all of it. */
+  get focus() { const k = STEP_OF[this.phase]; return k >= 2 && k <= 8; }
   get done() { return this.phase === 'done'; }
   /** what was written on the cut list in the measuring step */
   get measuredIn() { return this.wall.cutList.find((c) => c.label === this.spec.label)?.writtenIn ?? this.spec.fallbackMeasuredIn; }
@@ -74,14 +77,14 @@ export class CutTask implements Task {
 
   /** Where the crosshair meets the top of the sheet, in sheet inches. */
   aim(): { u: number; v: number } | null {
-    const r = this.cam.getForwardRay(4); if (r.direction.y > -0.02) return null;
+    const r = aimRay(this.cam, 4); if (r.direction.y > -0.02) return null;
     const t = (STATION.top - r.origin.y) / r.direction.y; if (t <= 0 || t > 4) return null;
     const p = r.origin.add(r.direction.scale(t));
     return { u: (p.x - toScene(0, 0).x) / IN, v: (p.z - toScene(0, 0).z) / IN };
   }
   private onSheet(a: { u: number; v: number } | null) { return !!a && a.u > -1 && a.u < SHEET.L + 1 && a.v > -2 && a.v < SHEET.W + 1; }
   private pickStock(): 'sheet' | 'offcut' | null {
-    const hit = this.scene.pickWithRay(this.cam.getForwardRay(4.5), (m) => /^stack\d/.test(m.name) || m === this.st.offcutPile);
+    const hit = this.scene.pickWithRay(aimRay(this.cam, 4.5), (m) => /^stack\d/.test(m.name) || m === this.st.offcutPile);
     return !hit?.hit ? null : hit.pickedMesh === this.st.offcutPile ? 'offcut' : 'sheet';
   }
 
@@ -166,13 +169,13 @@ export class CutTask implements Task {
         if (!a || !this.line) return;
         const off = a.v - lineV(this.line, a.u);
         const list = this.phase === 'score' ? this.strokes : this.back;
-        if (this.phase === 'backcut' && a.v > lineV(this.line, a.u) + 2 && a.v < SHEET.W + 1) { this.grab = { pitch0: this.pitch(), kind: 'tear' }; return; }
+        if (this.phase === 'backcut' && a.v > lineV(this.line, a.u) + 2 && a.v < SHEET.W + 1) { this.grab = { y0: this.drag(), kind: 'tear' }; return; }
         const atEnd = a.u < 6 || a.u > SHEET.L - 6;
         if (Math.abs(off) > 0.75 || (!list.length && !atEnd)) { this.ev.pop(list.length ? 'Put the blade back on the line' : 'Start at one end of the blue line', '#ffe08a'); return; }
         this.cur = [{ t: this.t, u: a.u, v: a.v }]; this.aimLast = a; return;
       }
       case 'snap': {
-        if (a && this.line && a.v > lineV(this.line, a.u) + 1.5 && a.v < SHEET.W + 1) { this.grab = { pitch0: this.pitch(), kind: 'snap' }; return; }
+        if (a && this.line && a.v > lineV(this.line, a.u) + 1.5 && a.v < SHEET.W + 1) { this.grab = { y0: this.drag(), kind: 'snap' }; return; }
         this.ev.pop('Grab the offcut side, beyond the line', '#ffe08a'); return;
       }
       case 'rasp': {
@@ -371,9 +374,8 @@ export class CutTask implements Task {
       if (this.phase === 'score') st.scoreLines(paths, new Color3(0.18, 0.17, 0.16));
     }
     if (this.grab) {
-      const pulled = this.pitch() - this.grab.pitch0;
-      if (this.phase === 'snap' && this.st.keeper) this.st.root.rotation.z = 0; // board waits for the break
-      if (pulled > 0.12) { if (this.grab.kind === 'snap') this.doSnap(); else { this.backTorn = true; this.separate(); } }
+      const pulled = this.drag() - this.grab.y0; // pixels the mouse moved down while held
+      if (pulled > 40) { if (this.grab.kind === 'snap') this.doSnap(); else { this.backTorn = true; this.separate(); } }
     }
     if (this.phase === 'rasp') {
       st.rasp.position.copyFrom(toScene(a.u, this.cutV + 0.6, 0.0)); st.rasp.rotation.y = 0;
@@ -404,7 +406,7 @@ export class CutTask implements Task {
       case 'chalkHook': return { ok: !!a && this.marks.some((k) => Math.hypot(k.u - a.u, k.v - a.v) < 2), text: 'Click a pencil mark to hook the chalk line' };
       case 'chalkStretch': return { ok: true, text: 'Aim at the other mark · click to snap the line' };
       case 'score': return { ok: !!a && !!this.line && Math.abs(a.v - lineV(this.line, a.u)) < 0.75, text: this.cur ? 'Pull steadily…' : 'Hold click at the end of the line and pull' };
-      case 'snap': return { ok: true, text: 'Hold click beyond the line · pull the mouse down' };
+      case 'snap': return { ok: true, text: 'Hold click beyond the line · drag the mouse down' };
       case 'backcut': return { ok: true, text: this.cur ? 'Cut along the fold…' : 'Hold click on the fold and trace it' };
       case 'rasp': return { ok: true, text: this.raspOn ? 'Rub back and forth…' : 'Hold click on the edge and rub' };
       case 'check': return { ok: true, text: 'Click the factory edge to hook the tape' };

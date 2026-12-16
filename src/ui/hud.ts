@@ -41,6 +41,13 @@ export class Hud {
   crosshair(cls: '' | 'ok' | 'grab', hint: string) {
     $('cross').className = cls; const h = $('hint'); h.style.display = hint ? 'block' : 'none'; h.textContent = hint;
   }
+  /** move the crosshair and its hint to the cursor (pointing mode), or back to the centre */
+  crosshairAt(pos: { x: number; y: number } | null) {
+    const c = $('cross'), h = $('hint');
+    if (pos) { c.style.left = pos.x + 'px'; c.style.top = pos.y + 'px'; h.style.left = pos.x + 'px'; h.style.top = pos.y + 22 + 'px'; }
+    else { c.style.left = c.style.top = h.style.left = h.style.top = ''; }
+  }
+  notice(text: string) { const n = $('notice'); n.textContent = text; n.style.display = 'block'; setTimeout(() => { n.style.display = 'none'; }, 15000); }
   graphics(high: boolean) { $('gfx').textContent = 'Graphics: ' + (high ? 'High' : 'Low') + ' (G)'; }
   loading(step: string) { const l = document.getElementById('lp'); if (l) l.textContent = step; }
   loaded() { document.getElementById('loading')?.remove(); }
@@ -55,9 +62,11 @@ const STEPS = ['1 · Hook the tape on the sheet edge', '2 · Pull it past the do
 
 export function measureUi(wall: Wall, heightIn: number, setModal: (open: boolean) => void): MeasureUi {
   const steps = $('steps'), mag = $('mag'), cv = $('magc') as HTMLCanvasElement, g = cv.getContext('2d')!;
-  const clip = $('clip'), form = $('clip-form') as HTMLFormElement, input = $('clip-in') as HTMLInputElement;
+  const clip = $('clip'), input = $('clip-in') as HTMLInputElement;
   let submit: ((t: string) => boolean | void) | null = null;
-  form.addEventListener('submit', (e) => { e.preventDefault(); submit?.(input.value); });
+  // no <form> submit: sandboxed preview frames without allow-forms silently drop form submissions
+  $('clip-ok').addEventListener('click', () => submit?.(input.value));
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); submit?.(input.value); } });
   input.addEventListener('keydown', (e) => e.stopPropagation());
   input.addEventListener('keyup', (e) => e.stopPropagation());
   const colors: Record<string, string> = { sheet: '#e8e5dd', wood: '#d6a35e', opening: '#3a332b', cavity: '#8a6c45', outside: '#222' };

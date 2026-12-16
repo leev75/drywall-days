@@ -9,7 +9,8 @@
     "preview": "vite preview --port 4173 --strictPort",
     "test": "vitest run",
     "test:e2e": "node tests/e2e/play.mjs",
-    "check": "npm run test && npm run build && npm run test:e2e"
+    "check": "npm run test && npm run build && npm run test:e2e && npm run test:real",
+    "test:real": "node tests/e2e/real.mjs"
   },
   "dependencies": {
     "@babylonjs/core": "9.37.2",
