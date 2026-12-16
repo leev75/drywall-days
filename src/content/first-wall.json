@@ -1,0 +1,9 @@
+{
+  "id": "first-wall",
+  "title": "Screw off the first sheet",
+  "client": "Old Rita",
+  "wall": { "widthIn": 196.85, "heightIn": 96, "studSpacingIn": 16 },
+  "sheet": { "id": "s1", "x": 0, "y": 0, "w": 48, "h": 96, "gapIn": 0.25 },
+  "goalScrews": 16,
+  "payPerStar": 1
+}
