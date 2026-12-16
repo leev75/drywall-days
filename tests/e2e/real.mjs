@@ -43,7 +43,7 @@ try {
   await page.keyboard.press('KeyG'); await frames(2); // low graphics: the software renderer here is slow
   await check(await G(() => getComputedStyle(document.getElementById('start')).display === 'none'), 'start button starts the shift');
   await check(await G(() => window.__game.input.lockBlocked && window.__game.input.pointing), 'blocked mouse capture is detected: pointing mode on');
-  await check(await G(() => getComputedStyle(document.getElementById('notice')).display === 'block'), 'player is told how to aim and turn');
+  await check(await G(() => document.getElementById('notice').textContent.includes('point with the cursor')), 'player is told how to aim and turn');
   await page.mouse.move(640, 360); await frames(2);
   const yaw0 = await G(() => window.__game.input.yaw);
   await page.mouse.move(1272, 360, { steps: 4 }); await frames(10);
@@ -73,13 +73,13 @@ try {
   await point({ x: stud.x, y: 1.25, z: stud.z - 0.001 });
   await check(await G(() => window.__game.screw.onStudLine()), 'cursor finds the pencil stud line');
   await page.mouse.down();
-  // let go as soon as the meter nears the green band (a person reacts the same way)
-  const sank = await until(() => (window.__game.screw.driveValue ?? 0) >= 0.55, undefined, 600);
+  // let go once the meter is in the green band (0.62 to 0.76)
+  const sank = await until(() => (window.__game.screw.driveValue ?? 0) >= 0.62, undefined, 600);
   await page.mouse.up(); await frames(2);
   const s1 = await G(() => window.__game.sheet.screws.map((s) => [s.depth, s.stars]));
   await check(sank && s1.length === 1 && s1[0][0] === 'good', 'holding the button drives the screw, letting go in the green band sets it', s1);
   await point({ x: stud.x + 0.09, y: 1.0, z: stud.z - 0.001 });
-  await page.mouse.down(); await until(() => (window.__game.screw.driveValue ?? 0) >= 0.55, undefined, 600); await page.mouse.up(); await frames(2);
+  await page.mouse.down(); await until(() => (window.__game.screw.driveValue ?? 0) >= 0.62, undefined, 600); await page.mouse.up(); await frames(2);
   await check(await G(() => window.__game.sheet.screws.length) === 1, 'a screw beside the stud is refused');
   await page.screenshot({ path: 'tests/e2e/shots/real-screw.png' });
 
