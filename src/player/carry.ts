@@ -10,7 +10,9 @@ export class Carry {
   /** The loose object under the crosshair within reach, if any. */
   target(): AbstractMesh | null {
     const h = this.scene.pickWithRay(this.cam.getForwardRay(2.3), (m) => m.isPickable && m.name !== 'player');
-    const m = h?.pickedMesh; return m && m.physicsBody && m.metadata && m.metadata.mass <= 30 ? m : null;
+    let m: AbstractMesh | null = h?.pickedMesh ?? null;
+    while (m && !m.physicsBody) m = (m.parent as AbstractMesh) ?? null; // a model's parts belong to its body
+    return m && m.metadata && m.metadata.mass <= 30 ? m : null;
   }
   toggle() {
     if (!this.enabled) return; if (this.held) { this.release(); return; }

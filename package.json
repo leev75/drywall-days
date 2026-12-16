@@ -13,7 +13,8 @@
   },
   "dependencies": {
     "@babylonjs/core": "9.37.2",
-    "@babylonjs/havok": "1.3.14"
+    "@babylonjs/havok": "1.3.14",
+    "@babylonjs/loaders": "9.37.2"
   },
   "devDependencies": {
     "playwright-core": "1.66.0",

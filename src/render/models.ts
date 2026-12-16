@@ -43,3 +43,26 @@ export function screwMesh(scene: Scene, M: Materials) {
   const m = Mesh.MergeMeshes([head, shaft, tip, thread], true, true)!; m.name = 'screw'; m.material = M.blackScrew; m.rotation.x = Math.PI / 2; m.isPickable = false;
   return m;
 }
+
+/** Khelil's gloved hand holding a tape measure (shown during measuring). */
+export function buildTapeInHand(scene: Scene, M: Materials, cam: Camera) {
+  const node = new TransformNode('tapeHand', scene); node.parent = cam; node.position.set(0.22, -0.22, 0.45); node.rotation.set(0.1, -0.35, 0);
+  const tp = <T extends Mesh>(m: T, x: number, y: number, z: number) => { m.parent = node; m.position.set(x, y, z); m.renderingGroupId = 1; m.isPickable = false; return m; };
+  // the real tape measure model is attached here once it has loaded (see scenes/models.ts)
+  const palm = tp(MeshBuilder.CreateCapsule('tpalm', { radius: 0.034, height: 0.1, tessellation: 12 }, scene), 0.03, -0.02, -0.02); palm.rotation.set(0.2, 0, 0.3); palm.material = M.leather;
+  for (let i = 0; i < 4; i++) { const f = tp(MeshBuilder.CreateCapsule('tf', { radius: 0.011, height: 0.06, tessellation: 10 }, scene), -0.022, 0.025 - i * 0.02, 0.02); f.rotation.set(0, 0, Math.PI / 2); f.material = M.leather; }
+  const cuff = tp(MeshBuilder.CreateCylinder('tcuff', { diameter: 0.085, height: 0.06, tessellation: 16 }, scene), 0.05, -0.08, -0.08); cuff.rotation.x = -0.9; cuff.material = flat(scene, 'tcuffm', '#2e5a8a', 0.1);
+  node.setEnabled(false);
+  return node;
+}
+
+/** The yellow tape blade with inch marks, 1 unit long along x; scale x to the pulled length. */
+export function buildTapeBlade(scene: Scene) {
+  const { cv, g } = canvas(512, 32); g.fillStyle = '#f5cf2a'; g.fillRect(0, 0, 512, 32); g.fillStyle = '#151515';
+  for (let i = 0; i < 64; i++) { const x = i / 16 * 128; const L = i % 16 === 0 ? 20 : i % 8 === 0 ? 14 : i % 4 === 0 ? 10 : i % 2 === 0 ? 7 : 4; g.fillRect(x, 0, 1.5, L); }
+  const m = new StandardMaterial('bladeM', scene); const t = texFrom(scene, 'bladeT', cv); m.diffuseTexture = t; m.specularColor = new Color3(0.5, 0.5, 0.4); m.specularPower = 50;
+  const blade = MeshBuilder.CreatePlane('blade', { width: 1, height: 1 * 0.0254 }, scene); blade.material = m; blade.isPickable = false;
+  const hook = MeshBuilder.CreateBox('bladeHook', { width: 0.003, height: 0.03, depth: 0.016 }, scene); hook.material = flat(scene, 'hookM', '#c4c9d0', 0.9, 90); hook.isPickable = false;
+  blade.setEnabled(false); hook.setEnabled(false);
+  return { blade, hook, tex: t };
+}

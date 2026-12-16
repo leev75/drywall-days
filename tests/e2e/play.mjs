@@ -43,6 +43,14 @@ try {
     const v = cup.position.subtract(g.cam.position); g.input.yaw = Math.atan2(v.x, v.z); g.input.pitch = Math.asin(-v.y / v.length());
     await frames(4);
     g.carry.toggle(); out.holding = g.carry.held?.name || null; g.carry.release();
+    // measuring: hook on the sheet edge, pull past the doorway, write it down
+    g.setTask(g.measure);
+    const IN = 0.0254, look = (xIn, yIn) => { const t = new g.cam.position.constructor(g.site.xToScene(xIn), yIn * IN, g.site.sheetFace).subtract(g.cam.position); g.input.yaw = Math.atan2(t.x, t.z); g.input.pitch = Math.asin(-t.y / t.length()); };
+    g.player.body.position.set(g.site.xToScene(62), 0, g.site.ZW - 1.1); await frames(4);
+    look(48.3, 48); await frames(4);
+    out.nearHook = g.measure.nearHookEdge(); g.measure.primaryDown(); out.phase1 = g.measure.phase;
+    look(77.4, 48); await frames(6);
+    out.endIn = g.measure.endIn; g.measure.primaryDown(); out.phase2 = g.measure.phase;
     return out;
   });
   r.physics ? console.log('ok  physics running') : fail('physics did not start');
@@ -50,7 +58,13 @@ try {
   r.screw?.depth === 'good' && r.screw.stars >= 2 ? console.log('ok  screw driven to good depth', r.screw) : fail('screw result ' + JSON.stringify(r.screw));
   r.screwsAfterMiss === 1 ? console.log('ok  missed stud is refused') : fail('missed stud counted');
   r.holding === 'coffee' ? console.log('ok  picked up the coffee') : fail('could not pick up coffee: ' + r.holding);
+  r.nearHook && r.phase1 === 'pull' ? console.log('ok  tape hooked on the sheet edge') : fail('hook ' + JSON.stringify(r));
+  r.phase2 === 'write' && r.endIn > 76.7 ? console.log('ok  tape pulled past the doorway, clipboard open') : fail('pull ' + JSON.stringify(r));
   mkdirSync('tests/e2e/shots', { recursive: true });
+  await page.screenshot({ path: 'tests/e2e/shots/measure-clipboard.png' });
+  await page.fill('#clip-in', '28 5/8'); await page.click('#clip-form button[type=submit]');
+  const cut = await page.evaluate(() => window.__game.wall.cutList[0] || null);
+  cut && cut.stars === 3 && cut.writtenIn === 28.625 ? console.log('ok  measurement written: 28 5/8 in, 3 stars') : fail('cut list ' + JSON.stringify(cut));
   await page.screenshot({ path: 'tests/e2e/shots/play.png' });
   errors.length ? fail('page errors: ' + errors.join(' | ')) : console.log('ok  no page errors');
 } finally {

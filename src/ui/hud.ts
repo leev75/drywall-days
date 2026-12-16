@@ -18,12 +18,16 @@ export class Hud {
   setTask(title: string, hint: string) { $('task-title').textContent = title; $('task-hint').textContent = hint; }
   clock(label: string) { $('clock').textContent = label; }
   money(n: number) { $('money').textContent = String(n); }
-  progress(done: number, goal: number, avg: number) {
+  progress(done: number, goal: number, avg: number, unit = 'screws') {
     ($('pg') as HTMLElement).style.width = (done / goal * 100) + '%';
-    $('ptxt').textContent = `${done} of ${goal} screws · average ${done ? avg.toFixed(1) : '–'} stars`;
+    $('ptxt').textContent = unit === 'screws' ? `${done} of ${goal} screws · average ${done ? avg.toFixed(1) : '–'} stars` : done ? `Written on the cut list · ${'★'.repeat(Math.max(1, avg))}` : 'Not measured yet';
   }
-  finished(grade: number) {
-    this.setTask('Sheet screwed off! ' + '★'.repeat(grade), 'Nice work, Khelil. Next in the full build: measure, cut and hang the next sheet. Refresh to try again.');
+  finished(grade: number, title: string) {
+    this.setTask(title + ' ' + '★'.repeat(grade), 'Nice work, Khelil. On to the next step…');
+  }
+  tool(name: string) {
+    const order = ['tape', 'knife', 'gun', 'lift', 'mud'];
+    document.querySelectorAll('#belt .slot').forEach((el, i) => { el.className = 'slot ' + (order[i] === name ? 'on' : 'off'); });
   }
   pop(text: string, color: string) {
     const p = $('pop'); p.textContent = text; p.style.color = color; p.style.opacity = '1'; p.style.transform = 'translate(-50%,-14px)';
@@ -40,4 +44,56 @@ export class Hud {
   graphics(high: boolean) { $('gfx').textContent = 'Graphics: ' + (high ? 'High' : 'Low') + ' (G)'; }
   loading(step: string) { const l = document.getElementById('lp'); if (l) l.textContent = step; }
   loaded() { document.getElementById('loading')?.remove(); }
+}
+
+// ---------- measuring UI ----------
+import type { Wall } from '../systems/wallModel';
+import { surfaceAt } from '../systems/wallModel';
+import type { MeasureUi } from '../tasks/measureTask';
+
+const STEPS = ['1 · Hook the tape on the sheet edge', '2 · Pull it past the doorway edge', '3 · Read the tape (zoom below)', '4 · Click and write it down'];
+
+export function measureUi(wall: Wall, heightIn: number, setModal: (open: boolean) => void): MeasureUi {
+  const steps = $('steps'), mag = $('mag'), cv = $('magc') as HTMLCanvasElement, g = cv.getContext('2d')!;
+  const clip = $('clip'), form = $('clip-form') as HTMLFormElement, input = $('clip-in') as HTMLInputElement;
+  let submit: ((t: string) => boolean | void) | null = null;
+  form.addEventListener('submit', (e) => { e.preventDefault(); submit?.(input.value); });
+  input.addEventListener('keydown', (e) => e.stopPropagation());
+  input.addEventListener('keyup', (e) => e.stopPropagation());
+  const colors: Record<string, string> = { sheet: '#e8e5dd', wood: '#d6a35e', opening: '#3a332b', cavity: '#8a6c45', outside: '#222' };
+  return {
+    steps(active) {
+      if (active < 0) { steps.style.display = 'none'; return; }
+      steps.style.display = 'flex';
+      steps.innerHTML = STEPS.map((s, i) => `<div class="${i < active ? 'ok' : i === active ? 'on' : ''}">${i < active ? '✓ ' : ''}${s}</div>`).join('');
+    },
+    magnifier(v) {
+      if (!v) { mag.style.display = 'none'; return; }
+      mag.style.display = 'block';
+      const W = cv.width, H = cv.height, span = 5, ppi = W / span, x0 = v.centerIn - span / 2;
+      const toPx = (x: number) => (x - x0) * ppi;
+      // what is behind the tape, sampled across the view
+      for (let px = 0; px < W; px += 2) { const x = x0 + px / ppi; g.fillStyle = colors[surfaceAt(wall, x, heightIn)]; g.fillRect(px, 0, 2, H); }
+      // the blade, from the hook to the end
+      const a = Math.max(0, toPx(v.hookIn)), b = Math.min(W, toPx(v.endIn)), top = 46, bh = 92;
+      if (b > a) {
+        g.fillStyle = '#f5cf2a'; g.fillRect(a, top, b - a, bh);
+        g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(a, top + bh - 6, b - a, 6);
+        g.fillStyle = '#151515'; g.font = 'bold 30px sans-serif'; g.textAlign = 'center';
+        const first = Math.ceil((Math.max(x0, v.hookIn) - v.hookIn) * 16), last = Math.floor((Math.min(x0 + span, v.endIn) - v.hookIn) * 16);
+        for (let i = first; i <= last; i++) {
+          const x = toPx(v.hookIn + i / 16); const L = i % 16 === 0 ? 54 : i % 8 === 0 ? 40 : i % 4 === 0 ? 30 : i % 2 === 0 ? 22 : 14;
+          g.fillRect(x - 1.5, top, 3, L);
+          if (i % 16 === 0) { const n = i / 16; g.fillStyle = n % 12 === 0 && n ? '#c21f1f' : '#151515'; g.fillText(String(n), x + (x > W - 30 ? -20 : 20), top + 84); g.fillStyle = '#151515'; }
+        }
+        g.fillStyle = '#9aa1a9'; if (toPx(v.endIn) < W) g.fillRect(toPx(v.endIn) - 2, top - 4, 6, bh + 8);
+      }
+    },
+    openClipboard(label, onSubmit) {
+      submit = onSubmit; $('clip-label').textContent = label; input.value = ''; clip.style.display = 'grid'; setModal(true);
+      try { document.exitPointerLock(); } catch { /* ignore */ }
+      setTimeout(() => input.focus(), 30);
+    },
+    closeClipboard() { clip.style.display = 'none'; submit = null; setModal(false); },
+  };
 }

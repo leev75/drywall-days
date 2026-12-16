@@ -1,9 +1,14 @@
 {
   "id": "first-wall",
-  "title": "Screw off the first sheet",
   "client": "Old Rita",
-  "wall": { "widthIn": 196.85, "heightIn": 96, "studSpacingIn": 16 },
+  "wall": {
+    "widthIn": 196.85,
+    "heightIn": 96,
+    "studSpacingIn": 16,
+    "openings": [{ "kind": "door", "x": 76.625, "y": 1.5, "w": 38.5, "h": 81 }]
+  },
   "sheet": { "id": "s1", "x": 0, "y": 0, "w": 48, "h": 96, "gapIn": 0.25 },
   "goalScrews": 16,
-  "payPerStar": 1
+  "payPerStar": 1,
+  "measure": { "from": "sheet edge", "fromIn": 48, "toIn": 76.625, "heightIn": 48 }
 }

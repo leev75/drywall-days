@@ -1,0 +1,206 @@
+[
+  {
+    "id": "concrete_floor_worn_001",
+    "name": "Concrete Floor Worn 001",
+    "kind": "texture",
+    "authors": [
+      "Dimitrios Savva",
+      "Rico Cilliers"
+    ],
+    "source": "https://polyhaven.com/a/concrete_floor_worn_001",
+    "license": "CC0"
+  },
+  {
+    "id": "coated_pine",
+    "name": "Coated Pine",
+    "kind": "texture",
+    "authors": [
+      "Charlotte Baglioni",
+      "Rico Cilliers"
+    ],
+    "source": "https://polyhaven.com/a/coated_pine",
+    "license": "CC0"
+  },
+  {
+    "id": "plywood",
+    "name": "Plywood",
+    "kind": "texture",
+    "authors": [
+      "Rob Tuytel"
+    ],
+    "source": "https://polyhaven.com/a/plywood",
+    "license": "CC0"
+  },
+  {
+    "id": "painted_plaster_wall",
+    "name": "Painted Plaster Wall",
+    "kind": "texture",
+    "authors": [
+      "Amal Kumar"
+    ],
+    "source": "https://polyhaven.com/a/painted_plaster_wall",
+    "license": "CC0"
+  },
+  {
+    "id": "beige_wall_001",
+    "name": "Beige Wall 001",
+    "kind": "texture",
+    "authors": [
+      "Dimitrios Savva",
+      "Rico Cilliers"
+    ],
+    "source": "https://polyhaven.com/a/beige_wall_001",
+    "license": "CC0"
+  },
+  {
+    "id": "laminate_floor_02",
+    "name": "Laminate Floor 02",
+    "kind": "texture",
+    "authors": [
+      "Dario Barresi",
+      "Charlotte Baglioni"
+    ],
+    "source": "https://polyhaven.com/a/laminate_floor_02",
+    "license": "CC0"
+  },
+  {
+    "id": "white_plaster_02",
+    "name": "White Plaster 02",
+    "kind": "texture",
+    "authors": [
+      "Rob Tuytel"
+    ],
+    "source": "https://polyhaven.com/a/white_plaster_02",
+    "license": "CC0"
+  },
+  {
+    "id": "metal_plate_02",
+    "name": "Metal Plate 02",
+    "kind": "texture",
+    "authors": [
+      "Rob Tuytel"
+    ],
+    "source": "https://polyhaven.com/a/metal_plate_02",
+    "license": "CC0"
+  },
+  {
+    "id": "oriented_strand_board",
+    "name": "Oriented Strand Board",
+    "kind": "texture",
+    "authors": [
+      "Dimitrios Savva"
+    ],
+    "source": "https://polyhaven.com/a/oriented_strand_board",
+    "license": "CC0"
+  },
+  {
+    "id": "measuring_tape_01",
+    "name": "Measuring Tape 01",
+    "kind": "model",
+    "authors": [
+      "Kuutti Siitonen"
+    ],
+    "source": "https://polyhaven.com/a/measuring_tape_01",
+    "license": "CC0"
+  },
+  {
+    "id": "garden_gloves_01",
+    "name": "Garden Gloves 01",
+    "kind": "model",
+    "authors": [
+      "Satyaki Mandal"
+    ],
+    "source": "https://polyhaven.com/a/garden_gloves_01",
+    "license": "CC0"
+  },
+  {
+    "id": "metal_toolbox",
+    "name": "Metal Toolbox",
+    "kind": "model",
+    "authors": [
+      "Mateusz Sadek"
+    ],
+    "source": "https://polyhaven.com/a/metal_toolbox",
+    "license": "CC0"
+  },
+  {
+    "id": "cement_bag",
+    "name": "Cement Bag",
+    "kind": "model",
+    "authors": [
+      "PierreB3D"
+    ],
+    "source": "https://polyhaven.com/a/cement_bag",
+    "license": "CC0"
+  },
+  {
+    "id": "hand_truck",
+    "name": "Hand Truck",
+    "kind": "model",
+    "authors": [
+      "Mutanzom3D"
+    ],
+    "source": "https://polyhaven.com/a/hand_truck",
+    "license": "CC0"
+  },
+  {
+    "id": "wooden_hammer_01",
+    "name": "Wooden Hammer 01",
+    "kind": "model",
+    "authors": [
+      "James Ray Cock"
+    ],
+    "source": "https://polyhaven.com/a/wooden_hammer_01",
+    "license": "CC0"
+  },
+  {
+    "id": "cardboard_box_01",
+    "name": "Cardboard Box 01",
+    "kind": "model",
+    "authors": [
+      "Rahul Chaudhary"
+    ],
+    "source": "https://polyhaven.com/a/cardboard_box_01",
+    "license": "CC0"
+  },
+  {
+    "id": "ladder_sectioned_01",
+    "name": "Ladder Sectioned 01",
+    "kind": "model",
+    "authors": [
+      "MP"
+    ],
+    "source": "https://polyhaven.com/a/ladder_sectioned_01",
+    "license": "CC0"
+  },
+  {
+    "id": "handsaw_wood",
+    "name": "Handsaw Wood",
+    "kind": "model",
+    "authors": [
+      "Konrad Szałankiewicz"
+    ],
+    "source": "https://polyhaven.com/a/handsaw_wood",
+    "license": "CC0"
+  },
+  {
+    "id": "trashbag",
+    "name": "Trashbag",
+    "kind": "model",
+    "authors": [
+      "Benny Weimer"
+    ],
+    "source": "https://polyhaven.com/a/trashbag",
+    "license": "CC0"
+  },
+  {
+    "id": "interior_construction",
+    "name": "Interior Construction",
+    "kind": "lighting",
+    "authors": [
+      "Sergej Majboroda"
+    ],
+    "source": "https://polyhaven.com/a/interior_construction",
+    "license": "CC0"
+  }
+]
